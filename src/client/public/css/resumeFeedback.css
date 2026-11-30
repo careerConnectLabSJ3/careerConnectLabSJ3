@@ -3,7 +3,9 @@
     margin: 2rem auto 0;
 }
 
-.resume-save-message { color: #176a4e; }
+.resume-save-message {
+    color: #176a4e;
+}
 
 .resume-improver {
     --review-ink: #17273a;
@@ -90,6 +92,7 @@
 }
 
 /* PDF.js positions selectable text through these page-local variables. */
+
 .resume-pdf-page .textLayer {
     position: absolute;
     inset: 0;
@@ -111,7 +114,9 @@
     transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(calc(1 / var(--min-font-size)));
 }
 
-.resume-pdf-page .textLayer .markedContent { display: contents; }
+.resume-pdf-page .textLayer .markedContent {
+    display: contents;
+}
 
 .resume-pdf-page-error,
 .resume-pdf > p,
@@ -187,7 +192,9 @@
     line-height: 1.25;
 }
 
-.resume-review-count { color: #516174; }
+.resume-review-count {
+    color: #516174;
+}
 
 .resume-edit-tabs,
 .resume-review-actions {
@@ -220,7 +227,10 @@
     border-color: var(--primary);
 }
 
-.resume-review-panel button:disabled { opacity: 0.48; cursor: default; }
+.resume-review-panel button:disabled {
+    opacity: 0.48;
+    cursor: default;
+}
 
 .resume-improver :is(button, a, input, summary):focus-visible {
     outline: 2px solid #235f97;
@@ -232,8 +242,13 @@
     background: #edf5ff;
 }
 
-.resume-edit-tabs .approved { color: var(--review-green); }
-.resume-edit-tabs .skipped { color: #617083; }
+.resume-edit-tabs .approved {
+    color: var(--review-green);
+}
+
+.resume-edit-tabs .skipped {
+    color: #617083;
+}
 
 .resume-edit-card {
     display: grid;
@@ -269,7 +284,10 @@
     color: #18563f;
 }
 
-.resume-edit-card form { display: grid; gap: 0.5rem; }
+.resume-edit-card form {
+    display: grid;
+    gap: 0.5rem;
+}
 
 .resume-edit-card input {
     width: 100%;
@@ -293,61 +311,227 @@
     font-size: 0.82rem;
 }
 
-.resume-review-error { color: #a22630; }
+.resume-review-error {
+    color: #a22630;
+}
+
 .resume-action-error {
     padding: 0.5rem 0.65rem;
     background: #fff2f2;
     border-radius: 5px;
     overflow-wrap: anywhere;
 }
-.resume-decision { font-weight: 600; }
-.resume-decision.approved { color: var(--review-green); }
+
+.resume-decision {
+    font-weight: 600;
+}
+
+.resume-decision.approved {
+    color: var(--review-green);
+}
 
 .resume-approved {
     border-top: 1px solid var(--review-border);
     padding-top: 0.65rem;
 }
 
-.resume-save-options { display: grid; gap: 0.6rem; }
+.resume-save-options {
+    display: grid;
+    gap: 0.6rem;
+}
 
-.resume-approved summary { font-weight: 600; cursor: pointer; }
-.resume-approved ul { margin: 0.55rem 0; padding-left: 1.25rem; }
+.resume-approved summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.resume-approved ul {
+    margin: 0.55rem 0;
+    padding-left: 1.25rem;
+}
 
 @media (max-width: 780px) {
-    .resume-improver-grid { grid-template-columns: minmax(0, 1fr); padding: 0; }
-    .resume-review-panel { position: static; max-height: none; }
-    .resume-improver-heading { align-items: flex-start; flex-direction: column; gap: 18px; }
-    .resume-original { max-width: 100%; }
-    .resume-pdf { padding: 10px; }
+    .resume-improver-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0;
+    }
+
+    .resume-review-panel {
+        position: static;
+        max-height: none;
+    }
+
+    .resume-improver-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .resume-original {
+        max-width: 100%;
+    }
+
+    .resume-pdf {
+        padding: 10px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .resume-improver * { scroll-behavior: auto; }
+    .resume-improver * {
+        scroll-behavior: auto;
+    }
 }
 
-.resume-improver-nav > a { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
-.resume-improver .resume-eyebrow { margin: 0 0 8px; font-size: 10px; font-weight: 650; letter-spacing: .13em; color: var(--muted); }
-.resume-ai-badge { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; padding: 4px 8px; border-radius: 7px; background: #eaf1ff; color: var(--primary); font-size: 11px; letter-spacing: .04em; }
-.resume-ai-badge svg { width: 14px; height: 14px; }
-.resume-original span { overflow-wrap: anywhere; min-width: 0; }
-.resume-original svg { flex-shrink: 0; }
-.resume-panel-heading { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
-.resume-panel-icon { display: inline-flex; padding: 11px; border-radius: 12px; color: var(--primary); background: #eff6ff; }
-.resume-panel-heading .resume-eyebrow { margin-bottom: 4px; }
-.resume-panel-intro { color: var(--muted); font-size: 13px; line-height: 1.7; }
-.resume-privacy-note { color: var(--muted); font-size: 11px; line-height: 1.6; }
-.resume-review-progress { display: grid; gap: 8px; padding: 8px 0; font-size: 12px; }
-.resume-review-progress progress { width: 100%; height: 5px; accent-color: var(--primary); }
-.resume-comparison-label { font-size: 10px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 5px; }
-.resume-edit-card h3 { line-height: 1.5; font-size: 14px; }
-.resume-edit-card del { text-decoration-color: #9ca3af; }
-.resume-edit-tabs button { min-width: 42px; font-size: 12px; }
-.resume-edit-tabs button svg { width: 12px; height: 12px; }
-.resume-edit-tabs button[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--primary); }
-.resume-review-actions { margin-top: 8px; }
-.resume-review-panel button:hover:not(:disabled) { border-color: var(--primary); }
-.resume-review-panel .resume-run:hover:not(:disabled) { background: var(--primary-dark); }
-.resume-review-panel button svg { flex-shrink: 0; }
-.resume-save-options summary { font-size: 12px; color: var(--muted); padding: 8px 0; }
-.resume-improver-empty { border: 1px dashed var(--review-border); border-radius: 16px; padding: 48px 24px; text-align: center; color: var(--muted); }
-.resume-save-message { margin-top: 16px; font-size: 13px; }
+.resume-improver-nav > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.resume-improver .resume-eyebrow {
+    margin: 0 0 8px;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: .13em;
+    color: var(--muted);
+}
+
+.resume-ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    vertical-align: middle;
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: #eaf1ff;
+    color: var(--primary);
+    font-size: 11px;
+    letter-spacing: .04em;
+}
+
+.resume-ai-badge svg {
+    width: 14px;
+    height: 14px;
+}
+
+.resume-original span {
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.resume-original svg {
+    flex-shrink: 0;
+}
+
+.resume-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 8px;
+}
+
+.resume-panel-icon {
+    display: inline-flex;
+    padding: 11px;
+    border-radius: 12px;
+    color: var(--primary);
+    background: #eff6ff;
+}
+
+.resume-panel-heading .resume-eyebrow {
+    margin-bottom: 4px;
+}
+
+.resume-panel-intro {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.resume-privacy-note {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.resume-review-progress {
+    display: grid;
+    gap: 8px;
+    padding: 8px 0;
+    font-size: 12px;
+}
+
+.resume-review-progress progress {
+    width: 100%;
+    height: 5px;
+    accent-color: var(--primary);
+}
+
+.resume-comparison-label {
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.resume-edit-card h3 {
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.resume-edit-card del {
+    text-decoration-color: #9ca3af;
+}
+
+.resume-edit-tabs button {
+    min-width: 42px;
+    font-size: 12px;
+}
+
+.resume-edit-tabs button svg {
+    width: 12px;
+    height: 12px;
+}
+
+.resume-edit-tabs button[aria-pressed='true'] {
+    box-shadow: 0 0 0 1px var(--primary);
+}
+
+.resume-review-actions {
+    margin-top: 8px;
+}
+
+.resume-review-panel button:hover:not(:disabled) {
+    border-color: var(--primary);
+}
+
+.resume-review-panel .resume-run:hover:not(:disabled) {
+    background: var(--primary-dark);
+}
+
+.resume-review-panel button svg {
+    flex-shrink: 0;
+}
+
+.resume-save-options summary {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 8px 0;
+}
+
+.resume-improver-empty {
+    border: 1px dashed var(--review-border);
+    border-radius: 16px;
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.resume-save-message {
+    margin-top: 16px;
+    font-size: 13px;
+}

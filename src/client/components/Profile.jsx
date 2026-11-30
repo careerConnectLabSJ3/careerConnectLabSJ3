@@ -140,6 +140,7 @@ export default function Profile(){
   }
 
   function handleCancel(){
+    if (avatarInputRef.current) avatarInputRef.current.value = '';
     if (originalFormData) {
       setFormData({...originalFormData, pfpUpload: null});
     }
