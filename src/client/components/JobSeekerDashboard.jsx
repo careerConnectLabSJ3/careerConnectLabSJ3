@@ -218,7 +218,7 @@ export default function JobSeekerDashboard() {
               setListing({ ...listing, keywords: event.target.value, typing: true })} />
         </label>
         
-        <div className="opportunities-results" role="region" aria-label="Job listings" tabIndex={0} aria-busy={loading}
+        <div className="opportunities-results" role="region" aria-label="Job listings" aria-busy={loading}
           style={{ minHeight: minResultsHeight }}>
           <table ref={tableRef} className="applications-table" style={{ tableLayout: columnWidths ? 'fixed' : 'auto' }}>
             {columnWidths && <colgroup>{columnWidths.map((width, index) =>
