@@ -105,7 +105,7 @@ export default function JobSeekerDashboard() {
   const visibleResult = result?.view === listing.view ? result : null;
   const publishedTime = job => Math.max(Date.parse(job.publishedAt) || 0,
     Date.parse(job.publishDate) || 0,
-    /^[a-f0-9]{24}$/i.test(job._id) ? parseInt(job._id.slice(0, 8), 16) * 1000 : 0);
+    /^[a-f0-9]{24}$/i.test(job._id) ? Number.parseInt(job._id.slice(0, 8), 16) * 1000 : 0);
   const sortedJobs = useMemo(() => [...(visibleResult?.jobs || [])].sort((a, b) => {
     const newest = publishedTime(b) - publishedTime(a) || String(b._id).localeCompare(String(a._id));
     if (sort === 'oldest') return -newest;
