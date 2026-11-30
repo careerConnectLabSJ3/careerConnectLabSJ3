@@ -25,7 +25,7 @@ export default function ResumeImproverPage() {
         if (!controller.signal.aborted) setLoading(false);
       }
     }
-    loadResume();
+    void loadResume();
     return () => controller.abort();
   }, []);
 

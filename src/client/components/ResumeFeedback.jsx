@@ -292,7 +292,7 @@ export default function ResumeFeedback({ resume, onResumeSaved }) {
             )}
             {resume.hasOriginal && <button type="button" disabled={Boolean(busy)}
               onClick={() => {
-                if (window.confirm('Restore your original resume? This replaces the current PDF.')) updateSavedResume(true);
+                if (window.confirm('Restore your original resume? This replaces the current PDF.')) void updateSavedResume(true);
               }}>{busy === 'restore' ? 'Restoring…' : 'Restore original'}</button>}
             <ActionError error={error} action="restore" />
             </>}
