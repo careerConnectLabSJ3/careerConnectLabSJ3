@@ -97,7 +97,7 @@ export default function ResumeFeedback({ resume, onResumeSaved }) {
         if (!controller.signal.aborted) setAiStatus('error');
       }
     }
-    loadAiStatus();
+    void loadAiStatus();
     return () => controller.abort();
   }, [resume]);
 
