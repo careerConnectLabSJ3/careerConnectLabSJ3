@@ -96,7 +96,7 @@ function PdfPage({ pdf, number, width, edits, activeId, decisions, onSelect, onP
   return (
     <div className="resume-pdf-page" ref={pageBox} style={{ width }} aria-label={`Page ${number}`}>
       {error && <p className="resume-pdf-page-error" role="alert">Unable to display page {number}.</p>}
-      <canvas ref={canvas} aria-hidden="true" />
+      <canvas ref={canvas}/>
       <div className="textLayer" ref={textBox} />
       {markers.map(({ edit, rectangles }) => decisions[edit.id] !== 'skipped' && rectangles.map((rect, index) => (
         <button key={`${edit.id}-${index}`} type="button"
