@@ -6,8 +6,21 @@ import Profile from '../components/Profile';
 const profile = { name: 'Alex Morgan', education: 'Concordia University', experience: 'Developer', skills: 'React, CSS', role: 'job_seeker', resume: { fileName: 'alex.pdf' } };
 const response = (body) => ({ ok: true, json: async () => body });
 
+function mockProfileRequests(currentProfile = profile) {
+  return vi.fn(async (url) => {
+    switch (url.split('?')[0]) {
+      case '/api/user-profile': return response(currentProfile);
+      case '/api/applications':
+      case '/api/jobs/analytics': return response([]);
+      case '/api/profile':
+      case '/api/profile/resume': return response({});
+      default: throw new Error(`Unexpected request: ${url}`);
+    }
+  });
+}
+
 describe('Profile interactions', () => {
-  beforeEach(() => vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(profile))));
+  beforeEach(() => vi.stubGlobal('fetch', mockProfileRequests()));
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
   it('shows profile details and named icon actions, and restores canceled edits', async () => {
@@ -65,9 +78,11 @@ describe('Profile interactions', () => {
   });
 
   it('keeps the resume panel exclusive to job seekers', async () => {
-    fetch.mockResolvedValue(response({ ...profile, role: 'recruiter' }));
+    vi.stubGlobal('fetch', mockProfileRequests({ ...profile, role: 'recruiter' }));
     render(<MemoryRouter><Profile/></MemoryRouter>);
     await screen.findByText('Alex Morgan');
+    expect(await screen.findByText('No applicants in this period yet.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your hiring overview' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Résumé' })).not.toBeInTheDocument();
   });
 });
