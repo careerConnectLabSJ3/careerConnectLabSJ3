@@ -120,7 +120,7 @@ function captureLayout(layer, page) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return { text };
     const css = window.getComputedStyle(span);
     return {
-      text, family: css.fontFamily, size: parseFloat(css.fontSize),
+      text, family: css.fontFamily, size: Number.parseFloat(css.fontSize),
       rect(start, end) {
         const range = document.createRange();
         range.setStart(node, start);
