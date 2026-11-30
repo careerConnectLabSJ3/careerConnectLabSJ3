@@ -25,7 +25,8 @@ export function weeklyCounts(applications, range, now = new Date()) {
     counts.set(key, (counts.get(key) || 0) + 1);
   }
   const start = startForRange(range, now);
-  const first = start ? weekKey(start) : [...counts.keys()].sort()[0];
+  const byWeekDate = (a, b) => new Date(`${a}T00:00:00`).getTime() - new Date(`${b}T00:00:00`).getTime();
+  const first = start ? weekKey(start) : [...counts.keys()].sort(byWeekDate)[0];
   if (!first) return [];
   const last = weekKey(now);
   const weeks = [];

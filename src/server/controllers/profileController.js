@@ -124,14 +124,21 @@ export async function updateProfile(req, res){
             return res.status(401).redirect('/login');
         }
 
-        const { name, education, experience, skills } = req.body;
+        const { name, education, experience, skills } = req.body ?? {};
 
         // pattern allows [a-z] [A-Z] [0-9] space apostrophe hyphen and curly apostrophe
         const symbolPattern = /[^a-zA-Z0-9\s'\-\u2019]/;
-        const fieldsToValidate = [name, education, experience, skills];
+        const fieldsToValidate = {name, education, experience, skills};
 
-        for (const value of fieldsToValidate) {
-            const normalized = String(value || '').trim();
+        for (const [key, value] of Object.entries(fieldsToValidate)) {
+            if(value === undefined) continue;
+            if (typeof value !== 'string') {
+                return res.status(400).json({ 
+                    error: `${key} must be a string.` 
+                });
+            }
+
+            const normalized = value.trim();
             if (symbolPattern.test(normalized)) {
                 return res.status(400).json({ 
                     error: 'Validation failed: Only letters, numbers, spaces, apostrophes, and dashes are allowed.' 

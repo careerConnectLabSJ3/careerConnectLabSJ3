@@ -301,7 +301,7 @@ export default function Profile(){
               </div>
               <div className="profile-identity-text">
                 <p className="profile-eyebrow">{role === 'job_seeker' ? 'JOB SEEKER' : role === 'recruiter' ? 'RECRUITER' : 'PERSONAL PROFILE'}</p>
-                {isDisabled ? <h2>{formData.name || 'Your name'}</h2> : <><label className="profile-field-label" htmlFor="profile-name">Name</label><input autoFocus id="profile-name" name="name" value={formData.name} disabled={saving} placeholder="Your name" onChange={(event) => setFormData({ ...formData, name: event.target.value })}/></>}
+                {isDisabled ? <h2>{formData.name || 'Your name'}</h2> : <><label className="profile-field-label" htmlFor="profile-name">Name</label><input id="profile-name" name="name" value={formData.name} disabled={saving} placeholder="Your name" onChange={(event) => setFormData({ ...formData, name: event.target.value })}/></>}
                 {!isDisabled && <p className="profile-hint">Photo: JPG or PNG · up to 2 MB</p>}
               </div>
               {isDisabled && <IconButton icon="edit" label="Edit profile" disabled={!originalFormData} onClick={handleProfileEdit}/>}
