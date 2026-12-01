@@ -1,7 +1,7 @@
 import User from '../models/user.js';
 import Job from '../models/job.js';
 import JobApplication from '../models/jobApplication.js';
-import { checkCorrectUser } from '../serverUtils/utils.js';
+import { checkCorrectUser, sanitizeIdList, normalizeId } from '../serverUtils/utils.js';
 import { readResumePdf } from '../serverUtils/fileStorage.js';
 import { getJobLifecycleStatus } from './applicationController.js';
 import { scoreSearchMatches } from '../serverUtils/searchMatching.js';
@@ -90,14 +90,14 @@ export async function getJobMatches(req, res) {
         return res.status(429).json({ error: 'Too many AI requests. Try again in a minute.' });
     }
     try {
-        const rawId = req.session?.user?.id;
-        if (typeof rawId !== 'string' || !rawId.trim()) {
-            return res.status(400).json({ error: 'Invalid user session.' });
+        const id = normalizeId(req.session?.user?.id);
+        if (!id) {
+            return res.status(401).json({ error: 'Authentication required.' });
         }
-        const id = rawId.trim();
         // Never read professional information or resume data for search-only requests.
         const user = await User.findById(id).select(ai ? 'education experience skills resumeFileId recentSearches' : 'recentSearches').lean();
         if (!user) return res.status(404).json({ error: 'Your profile could not be found.' });
+
         const searches = recentKeywords(user.recentSearches);
         const profile = Object.fromEntries(['education', 'experience', 'skills'].map(field =>
             [field, /^none$/i.test(text(user[field])) ? '' : text(user[field])]));
@@ -105,9 +105,10 @@ export async function getJobMatches(req, res) {
             return res.status(422).json({ error: 'Add skills, education or experience to your profile, or upload a resume, before requesting AI matches.' });
         }
         const applied = await JobApplication.distinct('job', { applicant: id });
+        const appliedIds = sanitizeIdList(applied);
         const jobs = (await Job.find({
             status: { $eq: 'Active' },
-            _id: { $nin: applied },
+            _id: { $nin: appliedIds },
         }).lean()).filter(isOpen);
         
         if (!ai) {

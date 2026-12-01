@@ -30,3 +30,32 @@ export function checkCorrectUser(req, res, role){
   }
   return true;
 }
+
+// Normalizes Id
+export function normalizeId(value) {
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        return trimmed.length > 0 ? trimmed : null;
+    }
+    if (value && typeof value === 'object' && typeof value.toString === 'function') {
+        const str = value.toString().trim();
+        // Reject plain objects that stringify to "[object Object]"
+        return str && str !== '[object Object]' ? str : null;
+    }
+    return null;
+}
+
+// Normalizes List of Ids
+export function sanitizeIdList(values) {
+    if (!Array.isArray(values)) return [];
+    const seen = new Set();
+    const cleaned = [];
+    for (const item of values) {
+        const normalized = normalizeId(item);
+        if (normalized && !seen.has(normalized)) {
+            seen.add(normalized);
+            cleaned.push(normalized);
+        }
+    }
+    return cleaned;
+}
