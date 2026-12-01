@@ -31,37 +31,21 @@ export function checkCorrectUser(req, res, role){
   return true;
 }
 
-// Normalizes Id
+// Only accept MongoDB IDs; never coerce arbitrary objects into query values.
 export function normalizeId(value) {
-    if (typeof value === 'string') {
-      const trimmed = value.trim();
-      return trimmed.length > 0 ? trimmed : null;
-    }
-    if (Array.isArray(value) || value === null || value === undefined) {
-      return null;
-    }
-    if (value instanceof mongoose.Types.ObjectId) {
-      return value.toString();
-    }
-    if (value && typeof value === 'object' && typeof value.toString === 'function') {
-      const str = value.toString().trim();
-      // Reject plain objects that stringify to "[object Object]"
-      return str && str !== '[object Object]' ? str : null;
-    }
-    return null;
+  if (value instanceof mongoose.Types.ObjectId) return value.toHexString();
+  if (typeof value !== 'string') return null;
+  const id = value.trim();
+  return /^[a-fA-F0-9]{24}$/.test(id) ? id.toLowerCase() : null;
 }
 
-// Normalizes List of Ids
+// Fail closed: dropping an invalid exclusion could recommend an already-applied job.
 export function sanitizeIdList(values) {
-  if (!Array.isArray(values)) return [];
-  const seen = new Set();
-  const cleaned = [];
-  for (const item of values) {
-    const normalized = normalizeId(item);
-    if (normalized && !seen.has(normalized)) {
-      seen.add(normalized);
-      cleaned.push(normalized);
-    }
-  }
-  return cleaned;
+  if (!Array.isArray(values)) throw new TypeError('Invalid ID list');
+  const ids = values.map(value => {
+    const id = normalizeId(value);
+    if (!id) throw new TypeError('Invalid ID');
+    return id;
+  });
+  return [...new Set(ids)].map(id => new mongoose.Types.ObjectId(id));
 }

@@ -1,3 +1,4 @@
+import { Types } from 'mongoose';
 import User from '../models/user.js';
 import Job from '../models/job.js';
 import JobApplication from '../models/jobApplication.js';
@@ -79,6 +80,9 @@ function allowRequest(id) {
 export async function getJobMatches(req, res) {
     res.set('Cache-Control', 'private, no-store');
     if (!checkCorrectUser(req, res, 'job_seeker')) return;
+    const normalizedId = normalizeId(req.session.user.id);
+    if (!normalizedId) return res.status(401).json({ error: 'Authentication required.' });
+    const id = new Types.ObjectId(normalizedId);
     const ai = req.method === 'POST';
     if (ai && (!req.is('application/json') || req.body?.action !== 'confirm-ai-matching')) {
         return res.status(400).json({ error: 'Confirm sharing your profile, resume and recent searches with Anthropic to generate AI matches.' });
@@ -86,14 +90,10 @@ export async function getJobMatches(req, res) {
     if (ai && !process.env.ANTHROPIC_API_KEY?.trim()) {
         return res.status(503).json({ error: 'AI matching is currently unavailable. You can still use search-based recommendations.' });
     }
-    if (ai && !allowRequest(req.session.user.id)) {
+    if (ai && !allowRequest(normalizedId)) {
         return res.status(429).json({ error: 'Too many AI requests. Try again in a minute.' });
     }
     try {
-        const id = normalizeId(req.session?.user?.id);
-        if (!id) {
-            return res.status(401).json({ error: 'Authentication required.' });
-        }
         // Never read professional information or resume data for search-only requests.
         const user = await User.findById(id).select(ai ? 'education experience skills resumeFileId recentSearches' : 'recentSearches').lean();
         if (!user) return res.status(404).json({ error: 'Your profile could not be found.' });
@@ -168,7 +168,7 @@ export async function getJobMatches(req, res) {
         if (result.insufficientInformation) return res.status(422).json({ error: 'Add more professional details to your profile or upload a readable resume to improve matching.' });
         // Recheck availability after the AI request; never trust model-supplied job details.
         const currentApplied = await JobApplication.distinct('job', { applicant: id });
-        const current = await Job.find({ status: 'Active', _id: { $in: candidates.map(job => job._id), $nin: currentApplied } }).lean();
+        const current = await Job.find({ status: 'Active', _id: { $in: sanitizeIdList(candidates.map(job => job._id)), $nin: sanitizeIdList(currentApplied) } }).lean();
         const byId = new Map(current.filter(isOpen).map(job => [String(job._id), job]));
         const seen = new Set();
         const matches = result.recommendations.filter(match => {
