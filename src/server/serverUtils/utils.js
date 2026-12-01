@@ -1,4 +1,4 @@
-
+import mongoose from 'mongoose';
 
 // Checks if given file is a PDF
 export function isPdf(file) {
@@ -34,28 +34,34 @@ export function checkCorrectUser(req, res, role){
 // Normalizes Id
 export function normalizeId(value) {
     if (typeof value === 'string') {
-        const trimmed = value.trim();
-        return trimmed.length > 0 ? trimmed : null;
+      const trimmed = value.trim();
+      return trimmed.length > 0 ? trimmed : null;
+    }
+    if (Array.isArray(value) || value === null || value === undefined) {
+      return null;
+    }
+    if (value instanceof mongoose.Types.ObjectId) {
+      return value.toString();
     }
     if (value && typeof value === 'object' && typeof value.toString === 'function') {
-        const str = value.toString().trim();
-        // Reject plain objects that stringify to "[object Object]"
-        return str && str !== '[object Object]' ? str : null;
+      const str = value.toString().trim();
+      // Reject plain objects that stringify to "[object Object]"
+      return str && str !== '[object Object]' ? str : null;
     }
     return null;
 }
 
 // Normalizes List of Ids
 export function sanitizeIdList(values) {
-    if (!Array.isArray(values)) return [];
-    const seen = new Set();
-    const cleaned = [];
-    for (const item of values) {
-        const normalized = normalizeId(item);
-        if (normalized && !seen.has(normalized)) {
-            seen.add(normalized);
-            cleaned.push(normalized);
-        }
+  if (!Array.isArray(values)) return [];
+  const seen = new Set();
+  const cleaned = [];
+  for (const item of values) {
+    const normalized = normalizeId(item);
+    if (normalized && !seen.has(normalized)) {
+      seen.add(normalized);
+      cleaned.push(normalized);
     }
-    return cleaned;
+  }
+  return cleaned;
 }

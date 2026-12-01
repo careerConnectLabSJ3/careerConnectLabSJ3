@@ -2,6 +2,8 @@ import { expect, jest, test } from '@jest/globals';
 import User from '../models/user.js';
 import Job from '../models/job.js';
 import JobApplication from '../models/jobApplication.js';
+import {normalizeId, sanitizeIdList} from '../serverUtils/utils.js';
+
 const readResumePdf = jest.fn(async () => Buffer.from('%PDF-test'));
 jest.unstable_mockModule('../serverUtils/fileStorage.js', () => ({ readResumePdf, sendResume: jest.fn() }));
 const { getJobMatches, rankBySearches, recentKeywords, recommendationPool } = await import('../controllers/jobMatchingController.js');
@@ -251,4 +253,91 @@ test('fills from open jobs with history even without keyword matches, but respec
   expect(recommendationPool([{ ...job, status: 'Closed' }, { ...job, status: 'Draft' },
     { ...job, deadline: '2020-01-01' }, { ...job, publishDate: '2099-01-01' }], ['React'])).toEqual([]);
   expect(recommendationPool(jobs, [], [{ ...jobs[0], explanation: 'AI match', score: 20 }])).toHaveLength(6);
+});
+
+describe('NoSQL injection ID guards', () => {
+    describe('normalizeId', () => {
+        test('rejects NoSQL operator objects, arrays, and empty/whitespace strings', () => {
+            expect(normalizeId({ $ne: null })).toBeNull();
+            expect(normalizeId({ $gt: '' })).toBeNull();
+            expect(normalizeId(['job-1'])).toBeNull();
+            expect(normalizeId('')).toBeNull();
+            expect(normalizeId('   ')).toBeNull();
+            expect(normalizeId(null)).toBeNull();
+            expect(normalizeId(undefined)).toBeNull();
+        });
+
+        test('normalizes valid string and object IDs', () => {
+            expect(normalizeId('  user_123  ')).toBe('user_123');
+            expect(normalizeId({ toString: () => '507f1f77bcf86cd799439011' })).toBe(
+                '507f1f77bcf86cd799439011'
+            );
+        });
+    });
+
+    describe('sanitizeIdList', () => {
+        test('strips non-string/operator entries and deduplicates IDs', () => {
+            const input = [
+                'job-1',
+                { $nin: ['job-2'] },
+                { $ne: null },
+                null,
+                '',
+                'job-1',
+                'job-3',
+            ];
+
+            expect(sanitizeIdList(input)).toEqual(['job-1', 'job-3']);
+        });
+
+        test('returns an empty array for non-array inputs', () => {
+            expect(sanitizeIdList(null)).toEqual([]);
+            expect(sanitizeIdList({ $in: ['job-1'] })).toEqual([]);
+        });
+    });
+
+    describe('getJobMatches session ID validation', () => {
+        function createMockRes() {
+            const res = {
+                statusCode: null,
+                body: null,
+                set: jest.fn(),
+                status: jest.fn((code) => {
+                    res.statusCode = code;
+                    return res;
+                }),
+                json: jest.fn((payload) => {
+                    res.body = payload;
+                    return res;
+                }),
+            };
+            return res;
+        }
+
+        test('rejects operator object in req.session.user.id with 403', async () => {
+            const req = {
+                method: 'GET',
+                session: { user: { id: { $ne: null } } },
+            };
+            const res = createMockRes();
+
+            await getJobMatches(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(403);
+            expect(res.json).toHaveBeenCalledWith({ error: 'Your account cannot perform this action.' });
+        });
+
+        test('rejects missing or blank session user ID with 403', async () => {
+            const req = {
+                method: 'GET',
+                session: { user: { id: '   ' } },
+            };
+            const res = createMockRes();
+
+            await getJobMatches(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(403);
+            expect(res.json).toHaveBeenCalledWith({ error: 'Your account cannot perform this action.' });
+        });
+    });
 });
