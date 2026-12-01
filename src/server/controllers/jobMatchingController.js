@@ -90,7 +90,11 @@ export async function getJobMatches(req, res) {
         return res.status(429).json({ error: 'Too many AI requests. Try again in a minute.' });
     }
     try {
-        const id = req.session.user.id;
+        const rawId = req.session?.user?.id;
+        if (typeof rawId !== 'string' || !rawId.trim()) {
+            return res.status(400).json({ error: 'Invalid user session.' });
+        }
+        const id = rawId.trim();
         // Never read professional information or resume data for search-only requests.
         const user = await User.findById(id).select(ai ? 'education experience skills resumeFileId recentSearches' : 'recentSearches').lean();
         if (!user) return res.status(404).json({ error: 'Your profile could not be found.' });
