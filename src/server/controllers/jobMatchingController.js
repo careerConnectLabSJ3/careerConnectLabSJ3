@@ -105,7 +105,11 @@ export async function getJobMatches(req, res) {
             return res.status(422).json({ error: 'Add skills, education or experience to your profile, or upload a resume, before requesting AI matches.' });
         }
         const applied = await JobApplication.distinct('job', { applicant: id });
-        const jobs = (await Job.find({ status: 'Active', _id: { $nin: applied } }).lean()).filter(isOpen);
+        const jobs = (await Job.find({
+            status: { $eq: 'Active' },
+            _id: { $nin: applied },
+        }).lean()).filter(isOpen);
+        
         if (!ai) {
             const pool = recommendationPool(jobs, searches);
             return res.json({ mode: 'search', jobs: pool.slice(0, 4), alternatives: pool.slice(4),
