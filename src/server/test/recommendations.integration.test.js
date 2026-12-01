@@ -1,3 +1,4 @@
+import { Types } from 'mongoose';
 import { afterAll, beforeAll, expect, jest, test } from '@jest/globals';
 import { once } from 'node:events';
 import bcrypt from 'bcrypt';
@@ -14,7 +15,7 @@ beforeAll(async () => {
   await once(server, 'listening');
   origin = 'http://127.0.0.1:' + server.address().port;
   jest.spyOn(User, 'findOne').mockResolvedValue({
-    _id: 'user', role: 'job_seeker', password: await bcrypt.hash('test-password', 4)
+    _id: '507f1f77bcf86cd799439011', role: 'job_seeker', password: await bcrypt.hash('test-password', 4)
   });
   const response = await fetch(origin + '/api/login', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -39,7 +40,7 @@ test('records an active search and later recommends a newer posting for that see
   const headers = { cookie };
   const recentSearches = [];
   const save = jest.spyOn(User, 'updateOne').mockImplementation(async (filter, update) => {
-    expect(filter._id).toBe('user');
+    expect(filter._id).toBe('507f1f77bcf86cd799439011');
     expect(update.$push.recentSearches.$slice).toBe(-100);
     recentSearches.push(...update.$push.recentSearches.$each);
   });
@@ -59,13 +60,18 @@ test('records an active search and later recommends a newer posting for that see
   const all = await fetch(origin + search + params + '&view=all', { headers });
   expect((await all.json()).map(job => job.status)).toEqual(['Active', 'Active', 'Closed', 'Closed']);
   expect(save).toHaveBeenCalledTimes(1);
-  const applied = jest.spyOn(JobApplication, 'distinct').mockResolvedValue(['applied']);
+  const applied = jest.spyOn(JobApplication, 'distinct').mockResolvedValue([new Types.ObjectId('507f1f77bcf86cd799439012')]);
   const searched = recentSearches[0].searchedAt.getTime();
   find.mockReturnValue({ lean: async () => [
     { ...base, _id: 'older', publishedAt: new Date(searched - 1) },
     { ...base, _id: 'new', publishedAt: new Date(searched + 1) }
   ] });
   expect(await matches()).toEqual([expect.objectContaining({ _id: 'new', sourceSearch: 'C++ SQL' })]);
-  expect(applied).toHaveBeenCalledWith('job', { applicant: 'user' });
-  expect(find.mock.lastCall[0]._id.$nin).toEqual(['applied']);
+  expect(applied).toHaveBeenCalledWith('job', { applicant: new Types.ObjectId('507f1f77bcf86cd799439011') });
+  expect(find.mock.lastCall[0]._id.$nin).toEqual([new Types.ObjectId('507f1f77bcf86cd799439012')]);
+  applied.mockResolvedValueOnce([{ $ne: null }]);
+  find.mockClear();
+  const invalid = await fetch(origin + '/api/jobs/recommendations', { headers });
+  expect(invalid.status).toBe(500);
+  expect(find).not.toHaveBeenCalled();
 });

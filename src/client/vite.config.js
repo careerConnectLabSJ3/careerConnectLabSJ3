@@ -13,6 +13,11 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.acceptance.test.{js,jsx}'],
     globals: true,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov'],
+      include: ['components/**/*.{js,jsx}', 'utils/**/*.js', 'App.jsx', 'main.jsx'],
+    },
     environment: 'jsdom',
     setupFiles: './tests/setupTests.js',
   },

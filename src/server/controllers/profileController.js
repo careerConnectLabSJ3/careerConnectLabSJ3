@@ -124,29 +124,36 @@ export async function updateProfile(req, res){
             return res.status(401).redirect('/login');
         }
 
-        const { name, education, experience, skills } = req.body ?? {};
+        const body = req.body && typeof req.body === 'object' ? req.body : {};
+        const rawFields = {
+            name: body.name,
+            education: body.education,
+            experience: body.experience,
+            skills: body.skills,
+        };
 
         // pattern allows [a-z] [A-Z] [0-9] space apostrophe hyphen and curly apostrophe
         const symbolPattern = /[^a-zA-Z0-9\s'\-\u2019]/;
-        const fieldsToValidate = {name, education, experience, skills};
+        const sanitized = {};
 
-        for (const [key, value] of Object.entries(fieldsToValidate)) {
-            if(value === undefined) continue;
+        for (const [key, value] of Object.entries(rawFields)) {
+            if (value === undefined) continue;
             if (typeof value !== 'string') {
-                return res.status(400).json({ 
-                    error: `${key} must be a string.` 
+                return res.status(400).json({
+                    error: `${key} must be a string.`,
                 });
             }
 
             const normalized = value.trim();
             if (symbolPattern.test(normalized)) {
-                return res.status(400).json({ 
-                    error: 'Validation failed: Only letters, numbers, spaces, apostrophes, and dashes are allowed.' 
+                return res.status(400).json({
+                    error: 'Validation failed: Only letters, numbers, spaces, apostrophes, and dashes are allowed.',
                 });
             }
+            sanitized[key] = normalized;
         }
 
-        const user = await User.findOne({ email: currUserInfo.email });
+        const user = await User.findOne({ email: currUserInfo.email.trim() });
         if(!user) return res.status(404).json({error: 'User not found'});
         let newPfpId = user.profileImageId;
 
@@ -187,22 +194,28 @@ export async function updateProfile(req, res){
             newPfpId = await uploadPromise;
         }
         
-        // updates with new data if new data found, otherwise same data 
-        user.name = name || user.name;
-        user.education = education || user.education;
-        user.experience = experience || user.experience;
-        user.skills = skills || user.skills;
+        if (typeof sanitized.name === 'string' && sanitized.name.length > 0) {
+            user.name = sanitized.name;
+        }
+        if (typeof sanitized.education === 'string' && sanitized.education.length > 0) {
+            user.education = sanitized.education;
+        }
+        if (typeof sanitized.experience === 'string' && sanitized.experience.length > 0) {
+            user.experience = sanitized.experience;
+        }
+        if (typeof sanitized.skills === 'string' && sanitized.skills.length > 0) {
+            user.skills = sanitized.skills;
+        }
         user.profileImageId = newPfpId;
 
         await user.save();
 
-        // Update session data so it reflects immediately
         req.session.user = {
             ...currUserInfo,
             name: user.name,
             education: user.education,
             experience: user.experience,
-            skills: user.skills
+            skills: user.skills,
         };
 
         return res.status(200).json({
