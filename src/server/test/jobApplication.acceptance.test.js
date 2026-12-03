@@ -141,30 +141,44 @@ test('a recruiter can update an application status for their job posting', async
 
   const mockSave = jest.fn().mockResolvedValue(true);
 
+  const session = {};
+  jest.spyOn(mongoose.connection, 'transaction').mockImplementation(async callback => callback(session));
+  const application = {
+    _id: validJobId,
+    job: { _id: validJobId, title: 'Software Engineer', recruiter: recruiterId },
+    applicant: '5f4dcc3b5aa765d61d8327de',
+    status: 'Applied',
+    interviewDate: null,
+    save: mockSave
+  };
   jest.spyOn(JobApplication, 'findById').mockReturnValue({
-    populate: async () => ({
-      _id: validJobId,
-      job: { _id: validJobId, title: 'Software Engineer', recruiter: recruiterId },
-      applicant: '5f4dcc3b5aa765d61d8327de',
-      status: 'Applied',
-      interviewDate: null,
-      save: mockSave
-    })
+    session: jest.fn().mockReturnValue({ populate: async () => application })
   });
 
-  // NEW: Mock the Notification creation so it doesn't try to connect to a real database
-  jest.spyOn(Notification, 'create').mockResolvedValue({ _id: 'fake-notif-id' });
+  const createNotification = jest.spyOn(Notification, 'create').mockResolvedValue([]);
 
   const res = response();
-  await updateMyApplicationStatus({
+  const req = {
     session: { user: mockRecruiter },
     params: { applicationId: validJobId },
     body: { status: 'Interview', interviewDate: '2026-06-15' }
-  }, res);
+  };
+  await updateMyApplicationStatus(req, res);
 
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.application.status, 'Interview');
-  expect(mockSave).toHaveBeenCalled();
+  expect(mockSave).toHaveBeenCalledWith({ session });
+  expect(createNotification).toHaveBeenCalledWith([{
+    user: application.applicant,
+    type: 'StatusUpdate',
+    message: 'Your application status for Software Engineer has been updated to: Interview',
+    job: validJobId
+  }], { session });
+
+  const retry = response();
+  await updateMyApplicationStatus(req, retry);
+  assert.equal(retry.statusCode, 200);
+  expect(createNotification).toHaveBeenCalledTimes(1);
 });
 
 test('application status updates reject unsupported statuses before database access', async () => {

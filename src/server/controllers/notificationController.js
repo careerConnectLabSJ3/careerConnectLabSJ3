@@ -8,7 +8,7 @@ export async function getMyNotifications(req, res) {
     const notifications = await Notification.find({ 
       user: req.session.user.id, 
       isRead: false 
-    }).sort({ createdAt: -1 }).populate('job', 'title company');
+    }).sort({ createdAt: -1 });
 
     res.json(notifications);
   } catch (error) {
@@ -24,7 +24,7 @@ export async function dismissNotification(req, res) {
     const notification = await Notification.findOneAndUpdate(
       { _id: req.params.id, user: req.session.user.id },
       { isRead: true },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!notification) return res.status(404).json({ error: 'Notification not found' });

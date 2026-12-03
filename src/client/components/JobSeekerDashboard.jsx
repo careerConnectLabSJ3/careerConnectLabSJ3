@@ -56,7 +56,7 @@ export default function JobSeekerDashboard() {
         credentials: 'include' 
       });
       if (res.ok) {
-        setNotifications(notifications.filter(n => n._id !== id));
+        setNotifications(current => current.filter(notification => notification._id !== id));
       }
     } catch (err) {
       console.error("Failed to dismiss notification", err);

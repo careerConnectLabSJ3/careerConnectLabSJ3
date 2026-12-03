@@ -9,7 +9,7 @@ import { initializeFileStorage } from '../serverUtils/fileStorage.js';
 // The backend file takes priority; the repo-root file supports older local setups.
 dotenv.config({ path: [
   fileURLToPath(new URL('../.env', import.meta.url)),
-  fileURLToPath(new URL('../../.env', import.meta.url))
+  fileURLToPath(new URL('../../../.env', import.meta.url))
 ] });
 
 dns.setServers(['8.8.8.8', '8.8.4.4']);

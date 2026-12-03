@@ -222,28 +222,33 @@ export async function updateMyApplicationStatus(req, res) {
   }
 
   try {
-    const application = await JobApplication.findById(req.params.applicationId).populate('job');
+    const application = await mongoose.connection.transaction(async session => {
+      const current = await JobApplication.findById(req.params.applicationId).
+        session(session).
+        populate('job');
 
-    if (!application) return res.status(404).json({ error: 'Application not found.' });
+      if (!current?.job || String(current.job.recruiter) !== String(req.session.user.id)) {
+        return null;
+      }
 
-    const jobRecruiterId = application.job.recruiter;
-    if(String(jobRecruiterId) !== String(req.session.user.id)){
-      return res.status(404).json({ error: 'Application not found.' });
-    }
+      const statusChanged = current.status !== status;
+      current.status = status;
+      current.interviewDate = status === 'Interview' && interviewDate ? new Date(interviewDate) : null;
+      await current.save({ session });
 
-    application.status = status;
-    application.interviewDate = status === 'Interview' ? interviewDate ? new Date(interviewDate) : null : null;
+      if (statusChanged) {
+        await Notification.create([{
+          user: current.applicant,
+          type: 'StatusUpdate',
+          message: `Your application status for ${current.job.title} has been updated to: ${status}`,
+          job: current.job._id
+        }], { session });
+      }
 
-    await application.save();
-
-    
-    await Notification.create({
-      user: application.applicant, 
-      type: 'StatusUpdate',
-      message: `Your application status for ${application.job.title} has been updated to: ${status}`,
-      job: application.job._id
+      return current;
     });
 
+    if (!application) return res.status(404).json({ error: 'Application not found.' });
     return res.json({ message: 'Application status updated.', application });
   } catch (error) {
     console.error('Failed to update application status:', error);

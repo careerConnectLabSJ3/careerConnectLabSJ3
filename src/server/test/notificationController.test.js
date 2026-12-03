@@ -1,4 +1,4 @@
-import { jest, test, describe, beforeEach, afterEach } from '@jest/globals';
+import { jest, test, describe, afterEach } from '@jest/globals';
 import Notification from '../models/notification.js';
 import { getMyNotifications, dismissNotification } from '../controllers/notificationController.js';
 
@@ -19,9 +19,6 @@ function response() {
 }
 
 describe('Notification Controller', () => {
-  beforeEach(() => {
-    jest.spyOn(console, 'error').mockImplementation(() => {});
-  });
   afterEach(() => jest.restoreAllMocks());
 
   test('returns 401 if user is not logged in', async () => {
@@ -33,7 +30,7 @@ describe('Notification Controller', () => {
   test('fetches unread notifications for the logged-in user', async () => {
     const mockNotifs = [{ _id: '1', message: 'Test', isRead: false }];
     jest.spyOn(Notification, 'find').mockReturnValue({
-      sort: () => ({ populate: async () => mockNotifs })
+      sort: async () => mockNotifs
     });
 
     const res = response();

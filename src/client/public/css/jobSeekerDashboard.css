@@ -55,25 +55,3 @@
   color: red;
   font-weight: bold;
 }
-
-/* --- Search Section --- */
-.dashboard-search-section {
-  margin: 20px 0;
-  display: flex;
-  gap: 10px;
-}
-
-.search-input-title {
-  padding: 8px;
-  width: 250px;
-}
-
-.search-input-filter {
-  padding: 8px;
-  width: 200px;
-}
-
-.search-btn {
-  padding: 8px 16px;
-  cursor: pointer;
-}
