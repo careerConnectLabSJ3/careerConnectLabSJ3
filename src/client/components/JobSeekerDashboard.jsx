@@ -116,7 +116,7 @@ export default function JobSeekerDashboard() {
 
   useEffect(() => {
     loadApplications();
-    loadNotifications(); 
+    void loadNotifications();
     
     const fetchDeadlines = async () => {
         try {
