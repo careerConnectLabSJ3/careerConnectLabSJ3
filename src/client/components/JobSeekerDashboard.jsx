@@ -19,12 +19,6 @@ export default function JobSeekerDashboard() {
   const [selectedJobId, setSelectedJobId] = useState(null);
   const [applications, setApplications] = useState([]);
   const [applicationsError, setApplicationsError] = useState('');
-  const [showStatusDebugger, setShowStatusDebugger] = useState(false);
-  const [debugApplicationId, setDebugApplicationId] = useState('');
-  const [debugStatus, setDebugStatus] = useState('Applied');
-  const [debugStatusError, setDebugStatusError] = useState('');
-  const [updatingStatus, setUpdatingStatus] = useState(false);
-  
   const [upcomingDeadlines, setUpcomingDeadlines] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [searchRevision, setSearchRevision] = useState(0);
@@ -73,40 +67,6 @@ export default function JobSeekerDashboard() {
     setResult(current => current && ({ ...current, jobs: current.jobs.map(job =>
       job._id === jobId ? { ...job, applicationsCount } : job) }));
     loadApplications();
-  }
-
-  function openStatusDebugger() {
-    setDebugStatusError('');
-    setDebugApplicationId(currentId => currentId || applications[0]?._id || '');
-    setShowStatusDebugger(true);
-  }
-
-  async function updateApplicationStatus(event) {
-    event.preventDefault();
-    if (!debugApplicationId || updatingStatus) return;
-
-    setUpdatingStatus(true);
-    setDebugStatusError('');
-    try {
-      const response = await fetch(`/api/applications/${debugApplicationId}/status`, {
-        method: 'PATCH',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: debugStatus })
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        setDebugStatusError(data.error || 'Unable to update the application status.');
-        return;
-      }
-      await loadApplications();
-      setShowStatusDebugger(false);
-      loadNotifications(); 
-    } catch (error) {
-      setDebugStatusError('Unable to update the application status.');
-    } finally {
-      setUpdatingStatus(false);
-    }
   }
 
   useEffect(() => {
@@ -272,47 +232,6 @@ export default function JobSeekerDashboard() {
       </section>
 
       {applicationsError && <p className="dashboard-feedback-error" role="alert">{applicationsError}</p>}
-
-      <button type="button" className="debug-status-button" onClick={openStatusDebugger} disabled={applications.length === 0}>
-        Debug: update application status
-      </button>
-
-      {showStatusDebugger && (
-        <div className="debug-modal-backdrop" role="presentation">
-          <section className="debug-status-modal" role="dialog" aria-modal="true" aria-labelledby="debug-status-title">
-            <div className="debug-status-modal-heading">
-              <h2 id="debug-status-title">Update application status</h2>
-              <button type="button" onClick={() => setShowStatusDebugger(false)} disabled={updatingStatus}>Close</button>
-            </div>
-            <p>Temporary testing control. Choose one of your applications and set its status.</p>
-            <form onSubmit={updateApplicationStatus}>
-              <label htmlFor="debug-application">Application</label>
-              <select id="debug-application" value={debugApplicationId} onChange={event => setDebugApplicationId(event.target.value)} required>
-                <option value="" disabled>Select an application</option>
-                {applications.map(application => (
-                  <option key={application._id} value={application._id}>
-                    {application.job?.company || 'Unknown company'} — {application.job?.title || 'Unknown job'}
-                  </option>
-                ))}
-              </select>
-              <label htmlFor="debug-status">New status</label>
-              <select id="debug-status" value={debugStatus} onChange={event => setDebugStatus(event.target.value)}>
-                <option value="Applied">Applied</option>
-                <option value="Interview">Interview</option>
-                <option value="Rejected">Rejected</option>
-                <option value="Offer">Offer</option>
-              </select>
-              {debugStatusError && <p className="debug-status-error" role="alert">{debugStatusError}</p>}
-              <div className="debug-status-actions">
-                <button type="button" onClick={() => setShowStatusDebugger(false)} disabled={updatingStatus}>Cancel</button>
-                <button type="submit" className="debug-status-save" disabled={updatingStatus || !debugApplicationId}>
-                  {updatingStatus ? 'Updating...' : 'Update status'}
-                </button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
 
       {selectedJobId && (
         <JobDetailsModal key={selectedJobId} jobId={selectedJobId}

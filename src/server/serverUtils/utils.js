@@ -1,4 +1,4 @@
-
+import mongoose from 'mongoose';
 
 // Checks if given file is a PDF
 export function isPdf(file) {
@@ -29,4 +29,23 @@ export function checkCorrectUser(req, res, role){
     return false;
   }
   return true;
+}
+
+// Only accept MongoDB IDs; never coerce arbitrary objects into query values.
+export function normalizeId(value) {
+  if (value instanceof mongoose.Types.ObjectId) return value.toHexString();
+  if (typeof value !== 'string') return null;
+  const id = value.trim();
+  return /^[a-fA-F0-9]{24}$/.test(id) ? id.toLowerCase() : null;
+}
+
+// Fail closed: dropping an invalid exclusion could recommend an already-applied job.
+export function sanitizeIdList(values) {
+  if (!Array.isArray(values)) throw new TypeError('Invalid ID list');
+  const ids = values.map(value => {
+    const id = normalizeId(value);
+    if (!id) throw new TypeError('Invalid ID');
+    return id;
+  });
+  return [...new Set(ids)].map(id => new mongoose.Types.ObjectId(id));
 }

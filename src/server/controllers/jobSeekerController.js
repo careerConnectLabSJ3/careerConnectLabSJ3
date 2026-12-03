@@ -2,7 +2,7 @@ import { Types } from 'mongoose';
 import Job from '../models/job.js';
 import User from '../models/user.js';
 import JobApplication from '../models/jobApplication.js';
-import { checkCorrectUser } from '../serverUtils/utils.js';
+import { checkCorrectUser, normalizeId, sanitizeIdList } from '../serverUtils/utils.js';
 import { getJobLifecycleStatus } from './applicationController.js';
 
 const searchableFields = ['title', 'requirements', 'description', 'department', 'company', 'location', 'jobType'];
@@ -69,20 +69,26 @@ export function freshMatches(jobs, searches, since) {
 export async function getRecommendations(req, res) {
     if (!checkCorrectUser(req, res, 'job_seeker')) return;
     res.set('Cache-Control', 'private, no-store');
-    const userId = req.session.user.id;
-    const user = await User.findById(userId).select('recentSearches').lean();
-    const searches = (user?.recentSearches || []).slice().reverse();
-    if (!searches.length) return res.json([]);
-    const since = new Date(Date.now() - 7 * 86400000);
-    const applied = await JobApplication.distinct('job', { applicant: userId });
-    const terms = [...new Set(searches.flatMap(search => keywordsOf(search.keywords)))];
-    const jobs = await Job.find({ ...publishedJobs(), status: 'Active', _id: { $nin: applied },
-        $and: [keywordFilter(terms), { $or: [
-            { publishedAt: { $gte: since } }, { publishDate: { $gte: since.toISOString().slice(0, 10) } },
-            { _id: { $gte: Types.ObjectId.createFromTime(Math.floor(since.getTime() / 1000)) } }
-        ] }]
-    }).lean();
-    return res.json(freshMatches(jobs, searches, since));
+    const normalizedId = normalizeId(req.session.user.id);
+    if (!normalizedId) return res.status(401).json({ error: 'Authentication required.' });
+    const userId = new Types.ObjectId(normalizedId);
+    try {
+        const user = await User.findById(userId).select('recentSearches').lean();
+        const searches = (user?.recentSearches || []).slice().reverse();
+        if (!searches.length) return res.json([]);
+        const since = new Date(Date.now() - 7 * 86400000);
+        const applied = await JobApplication.distinct('job', { applicant: userId });
+        const terms = [...new Set(searches.flatMap(search => keywordsOf(search.keywords)))];
+        const jobs = await Job.find({ ...publishedJobs(), status: 'Active', _id: { $nin: sanitizeIdList(applied) },
+            $and: [keywordFilter(terms), { $or: [
+                { publishedAt: { $gte: since } }, { publishDate: { $gte: since.toISOString().slice(0, 10) } },
+                { _id: { $gte: Types.ObjectId.createFromTime(Math.floor(since.getTime() / 1000)) } }
+            ] }]
+        }).lean();
+        return res.json(freshMatches(jobs, searches, since));
+    } catch {
+        return res.status(500).json({ error: 'Unable to load recommendations. Please try again.' });
+    }
 }
 
 export async function checkUpcomingDeadlines(req, res) {
