@@ -20,7 +20,7 @@
 - Fixed CI integration errors while integrating the recruiter management changes in PR #57.
 
 ### Sprint 4
-- Interview invitations notifications
+- [Interview invitations notifications](https://github.com/careerConnectLabSJ3/careerConnectLabSJ3/pull/79)
   
 ---
 
@@ -39,7 +39,7 @@
 - [Fix recruiter table layout and Sprint 3 contribution credits](https://github.com/careerConnectLabSJ3/careerConnectLabSJ3/pull/64)
 
 ### Sprint 4
-- AI resume feedback
+- [AI resume feedback](https://github.com/careerConnectLabSJ3/careerConnectLabSJ3/pull/71)
 
   
 ---
@@ -57,7 +57,9 @@
 - [Update Candidate Status](https://github.com/careerConnectLabSJ3/careerConnectLabSJ3/pull/65)
 
 ### Sprint 4
-- SonarQube static analysis and fixes
+- [SonarQube static analysis added to CI/CD](https://github.com/careerConnectLabSJ3/careerConnectLabSJ3/pull/75)
+- [Fixing issues related to static analysis](https://github.com/careerConnectLabSJ3/careerConnectLabSJ3/pull/81)
+- [Attempt to fix NoSQL injection issues](https://github.com/careerConnectLabSJ3/careerConnectLabSJ3/pull/82)
   
 
 ---
@@ -75,7 +77,7 @@
 - [Run Vitest acceptance tests and Jest unit tests in CI](https://github.com/careerConnectLabSJ3/careerConnectLabSJ3/pull/60)
 
 ### Sprint 4
-- AI job recommendations and non-ai fallback for job recommendations
-- UI fixes for profile and analytics charts in profile
-- Unifying job search and keyword job search
+- [AI job recommendations and non-ai fallback for job recommendations](https://github.com/careerConnectLabSJ3/careerConnectLabSJ3/pull/73)
+- [UI fixes for profile and analytics charts in profile](https://github.com/careerConnectLabSJ3/careerConnectLabSJ3/pull/77)
+- [Unifying job search and keyword job search](https://github.com/careerConnectLabSJ3/careerConnectLabSJ3/pull/69)
   
