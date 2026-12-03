@@ -162,7 +162,7 @@ export async function updateJob(req, res) {
   try {
     // Update the job with the new data
     if (jobData.status === 'Active' && job.status !== 'Active') jobData.publishedAt = new Date();
-    const updatedJob = await Job.findByIdAndUpdate(job._id, jobData, { new: true, runValidators: true });
+    const updatedJob = await Job.findByIdAndUpdate(job._id, jobData, { returnDocument: 'after', runValidators: true });
     return res.json({ message: 'Job updated successfully.', job: updatedJob });
   } catch (error) {
     console.error('Failed to update job:', error);

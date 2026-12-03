@@ -1,9 +1,10 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import JobDetailsModal from './JobDetailsModal';
+import '../public/css/jobSeekerDashboard.css';
 import FreshMatches from './FreshMatches';
 
 export default function JobSeekerDashboard() {
-  // 1. STATE MANAGERS
+  // --- Teammate's FreshMatches state ---
   const [result, setResult] = useState(null);
   const tableRef = useRef(null);
   const [minResultsHeight, setMinResultsHeight] = useState(0);
@@ -12,11 +13,14 @@ export default function JobSeekerDashboard() {
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState('latest');
   const [jobsError, setJobsError] = useState('');
+
+  // --- Your Notification & Dashboard state ---
   const [loading, setLoading] = useState(true);
   const [selectedJobId, setSelectedJobId] = useState(null);
   const [applications, setApplications] = useState([]);
   const [applicationsError, setApplicationsError] = useState('');
   const [upcomingDeadlines, setUpcomingDeadlines] = useState([]);
+  const [notifications, setNotifications] = useState([]);
   const [searchRevision, setSearchRevision] = useState(0);
   const lastSavedSearch = useRef('');
 
@@ -34,6 +38,30 @@ export default function JobSeekerDashboard() {
       setApplicationsError('Unable to load application statuses.');
     }
   }
+
+  const loadNotifications = async () => {
+    try {
+      const res = await fetch('/api/notifications', { credentials: 'include' });
+      const data = await res.json();
+      if (res.ok) setNotifications(data);
+    } catch (err) {
+      console.error("Failed to load notifications", err);
+    }
+  };
+
+  const handleDismissNotification = async (id) => {
+    try {
+      const res = await fetch(`/api/notifications/${id}/dismiss`, { 
+        method: 'PATCH',
+        credentials: 'include' 
+      });
+      if (res.ok) {
+        setNotifications(current => current.filter(notification => notification._id !== id));
+      }
+    } catch (err) {
+      console.error("Failed to dismiss notification", err);
+    }
+  };
 
   function handleApplied(jobId, applicationsCount) {
     setResult(current => current && ({ ...current, jobs: current.jobs.map(job =>
@@ -88,8 +116,8 @@ export default function JobSeekerDashboard() {
 
   useEffect(() => {
     loadApplications();
+    void loadNotifications();
     
-    // FETCH DEADLINES
     const fetchDeadlines = async () => {
         try {
             const res = await fetch('/api/jobs/upcoming-deadlines');
@@ -116,8 +144,10 @@ export default function JobSeekerDashboard() {
   const currentPage = Math.min(page, pageCount);
   const pageJobs = sortedJobs.slice((currentPage - 1) * 25, currentPage * 25);
   const layout = layouts[listing.view];
+  
   // Let the browser size columns from the first page once. If the first response
   // was filtered, replace that provisional layout when the full list is loaded.
+  
   const measureColumns = visibleResult?.jobs.length > 0 &&
     (!layout || (!layout.fullList && !visibleResult.keywords));
   useLayoutEffect(() => {
@@ -140,8 +170,6 @@ export default function JobSeekerDashboard() {
   }
 
   function switchView(view) {
-    // A shorter list can leave too little document below the viewport to retain
-    // scrollY. Reserve just that space, while allowing longer lists to grow.
     const results = tableRef.current.parentElement;
     const distanceBelowViewport = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
     setMinResultsHeight(window.scrollY > 0
@@ -153,18 +181,13 @@ export default function JobSeekerDashboard() {
 
   return (
     <section className="dashboard-main">
+      <h1 className="dashboard-title">Job Seeker Dashboard</h1>
+
       {/* --- DEADLINE NOTIFICATION BANNER --- */}
       {upcomingDeadlines.length > 0 && (
-        <div style={{ 
-            backgroundColor: '#fff3cd', 
-            color: '#856404', 
-            padding: '15px', 
-            borderRadius: '15px', 
-            marginBottom: '20px',
-            border: '1px solid #ffeeba'
-        }}>
+        <div className="dashboard-notification-banner">
           <strong> Heads up!</strong> The following job postings are closing soon:
-          <ul style={{ marginTop: '10px', marginBottom: '0',listStyleType: 'none' }}>
+          <ul className="dashboard-notification-list">
             {upcomingDeadlines.map(job => (
               <li key={job._id}>
                 <strong>{job.title}</strong> at {job.company} - Deadline: {job.deadline}
@@ -174,7 +197,31 @@ export default function JobSeekerDashboard() {
         </div>
       )}
 
-      <h1 className="dashboard-title">Job Seeker Dashboard</h1>
+      {/* --- IN-APP NOTIFICATIONS --- */}
+      <section className="in-app-notifications-panel">
+        <h2>In-App Notifications</h2>
+        {notifications.length === 0 ? (
+          <p className="no-notifications-text">No new notifications.</p>
+        ) : (
+          <ul className="notifications-ul">
+            {notifications.map(notif => (
+              <li key={notif._id} className="notification-item">
+                <div>
+                  <span className="notification-type-badge">{notif.type}</span>
+                  {notif.message}
+                </div>
+                <button 
+                  onClick={() => handleDismissNotification(notif._id)}
+                  className="notification-dismiss-btn"
+                  title="Dismiss notification"
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <FreshMatches onView={setSelectedJobId} applicationsByJob={applicationsByJob} searchRevision={searchRevision} />
 

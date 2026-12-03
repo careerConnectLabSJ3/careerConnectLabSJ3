@@ -284,7 +284,7 @@ async function saveResume(req, res, isRevision) {
                 resumeUploadedAt: new Date(),
                 originalResume
             }
-        }, { new: true });
+        }, { returnDocument: 'after' });
         if (!updated) {
             await deleteFromGridFS(newResumeId);
             return res.status(409).json({ error: 'Your resume changed. Reload and try again.' });
@@ -333,7 +333,7 @@ export async function restoreOriginalResume(req, res) {
                 resumeFileSize: original.fileSize, resumeMimeType: 'application/pdf',
                 resumeUploadedAt: original.uploadedAt, originalResume: null
             }
-        }, { new: true });
+        }, { returnDocument: 'after' });
         if (!updated) return res.status(409).json({ error: 'Your resume changed. Reload and try again.' });
         await deleteFromGridFS(user.resumeFileId);
         return res.json({ message: 'Original resume restored.', resume: resumeMetadata(updated) });
