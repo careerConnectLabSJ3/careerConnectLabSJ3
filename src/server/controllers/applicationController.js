@@ -3,6 +3,7 @@ import Job from '../models/job.js';
 import JobApplication from '../models/jobApplication.js';
 import { sendResume } from '../serverUtils/fileStorage.js';
 import { checkCorrectUser } from '../serverUtils/utils.js';
+import Notification from '../models/notification.js'; 
 
 export const APPLICATION_STATUSES = ['Applied', 'Interview', 'Rejected', 'Offer'];
 const APPLICANT_PROFILE_FIELDS = 'name email education experience skills';
@@ -209,8 +210,6 @@ export async function getMyApplications(req, res) {
   }
 }
 
-// Temporary job-seeker debug route for exercising the application tracker
-// before recruiter-managed status updates are implemented.
 export async function updateMyApplicationStatus(req, res) {
   if (!checkCorrectUser(req, res, 'recruiter')) return;
   if (!mongoose.isObjectIdOrHexString(req.params.applicationId)) {
@@ -223,20 +222,33 @@ export async function updateMyApplicationStatus(req, res) {
   }
 
   try {
-    const application = await JobApplication.findById(req.params.applicationId).populate('job');
+    const application = await mongoose.connection.transaction(async session => {
+      const current = await JobApplication.findById(req.params.applicationId).
+        session(session).
+        populate('job');
+
+      if (!current?.job || String(current.job.recruiter) !== String(req.session.user.id)) {
+        return null;
+      }
+
+      const statusChanged = current.status !== status;
+      current.status = status;
+      current.interviewDate = status === 'Interview' && interviewDate ? new Date(interviewDate) : null;
+      await current.save({ session });
+
+      if (statusChanged) {
+        await Notification.create([{
+          user: current.applicant,
+          type: 'StatusUpdate',
+          message: `Your application status for ${current.job.title} has been updated to: ${status}`,
+          job: current.job._id
+        }], { session });
+      }
+
+      return current;
+    });
 
     if (!application) return res.status(404).json({ error: 'Application not found.' });
-
-    const jobRecruiterId = application.job.recruiter;
-    if(String(jobRecruiterId) !== String(req.session.user.id)){
-      return res.status(404).json({ error: 'Application not found.' });
-    }
-
-    application.status = status;
-    application.interviewDate = status === 'Interview' ? (interviewDate ? new Date(interviewDate) : null) : null;
-
-    await application.save();
-
     return res.json({ message: 'Application status updated.', application });
   } catch (error) {
     console.error('Failed to update application status:', error);
